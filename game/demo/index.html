@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>橘猫快递 · CAT MAIL</title>
+<link rel="stylesheet" href="./public/mail.css">
+</head>
+<body>
+<main>
+  <header>
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round">
+        <path d="M5 12H43V38H5Z" fill="#fff9e9"/>
+        <path d="M5 36L19 23M43 36L29 23M5 12L24 27L43 12"/>
+        <path d="M21 22h6v7h-6z" fill="#fa6329" stroke="#fa6329"/>
+      </svg>
+    </div>
+    <div><h1>橘猫快递</h1><div class="roman">CAT MAIL</div></div>
+    <div class="stamp">M5StickS3 <span>240 × 135</span></div>
+  </header>
+  <section class="shell" aria-label="橘猫快递掌机">
+    <div class="bezel">
+      <canvas width="240" height="135" id="screen" role="img" aria-label="橘猫快递游戏画面"></canvas>
+      <div id="notice" role="status">正在装入游戏…</div>
+    </div>
+    <div class="keys">
+      <div><button type="button" id="a" aria-label="A 开始、跳跃或重试">A</button><span>跳跃</span></div>
+      <div><button type="button" id="b" aria-label="B 暂停或继续">B</button><span>暂停</span></div>
+    </div>
+  </section>
+  <div class="guide">
+    <p><kbd>A</kbd> 开始、跳跃或重试　<kbd>B</kbd> 暂停或继续</p>
+    <p>点击按键或使用键盘。看见黄色箭头就跳，收集小鱼，把信送到红邮筒。</p>
+  </div>
+</main>
+<script type="module" src="./adapters/browser.js"></script>
+</body>
+</html>

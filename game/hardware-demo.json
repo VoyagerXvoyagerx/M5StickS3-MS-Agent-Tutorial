@@ -1,0 +1,244 @@
+{
+  "schemaVersion": 1,
+  "example": "CatMail",
+  "board": {
+    "name": "M5StickS3",
+    "revision": "未知",
+    "chip": "ESP32-S3-PICO-1 rev 0.2",
+    "screen": {
+      "width": 240,
+      "height": 135,
+      "rotation": 1,
+      "format": "RGB565"
+    }
+  },
+  "firmware": {
+    "entry": "firmware/CatMail/CatMail.ino",
+    "buildCommand": "& \"$HOME\\.qoder-m5stack-dev\\bin\\arduino-cli.exe\" compile --fqbn esp32:esp32:esp32s3:USBMode=hwcdc,CDCOnBoot=cdc,FlashSize=8M,PartitionScheme=default_8MB,PSRAM=opi --output-dir build\\CatMail --config-file \"$HOME\\.qoder-m5stack-dev\\arduino-cli.yaml\" firmware\\CatMail",
+    "revision": null,
+    "sourceFiles": [
+      {
+        "path": "firmware/CatMail/CatMail.ino",
+        "sha256": "f7213b311c8cf52575c697c8c85043347b2925f1131c1311687c0348903aadf4",
+        "flashedCRLFSha256": "4fee89d6c9d42f06ab9eb01cd4f72b107865476c75a97cb0099088e944bb7f20"
+      },
+      {
+        "path": "firmware/CatMail/catmail_game.h",
+        "sha256": "374c268517247cde7402f660f6c88460a8a91b861436d3151faf47b9cd611236",
+        "flashedCRLFSha256": "e45406d5cd3db6e2c79f9f3bb3351683502c42ed8c7b1d6bf9834ea129a20a5e"
+      },
+      {
+        "path": "firmware/CatMail/catmail_pixel.h",
+        "sha256": "12e3230b065f4ec481790daf2a68165232828dd789803dc8b29b4302179ba0ab",
+        "flashedCRLFSha256": "e5bcc27c62423bb5723f0bbf3f2a76accf109b9ab3dceec14fe38dba34fcf38e"
+      }
+    ],
+    "dependencies": {
+      "arduino-cli": "1.5.1",
+      "esp32:esp32": "3.3.11",
+      "M5Unified": "0.3.1",
+      "M5GFX": "0.3.1"
+    },
+    "lineEndings": "发布版使用 LF。编译并烧录的工作副本使用 CRLF，已逐文件核对只差换行。"
+  },
+  "demo": {
+    "strategy": "shared-core",
+    "entry": "demo/index.html",
+    "buildCommand": "python build.py",
+    "startCommand": "python -m http.server 7860 --bind 127.0.0.1 --directory demo",
+    "sourceFingerprint": "845e730cda626f802f01417dc5d4055fb1ab573df7876c9df8e6fdc41d397d4b",
+    "fingerprintMethod": "SHA-256 over UTF-8 lines in path order, each lowercase digest + two spaces + path + LF."
+  },
+  "mappings": [
+    {
+      "id": "startup",
+      "firmwareRefs": [
+        "firmware/CatMail/CatMail.ino#setup",
+        "firmware/CatMail/catmail_game.h#initGame"
+      ],
+      "demoRefs": [
+        "demo/src/core.cpp#init",
+        "demo/adapters/browser.js#start"
+      ],
+      "behavior": "初始化 240×135 横屏，进入 TITLE 等待开始。",
+      "status": "implemented",
+      "evidence": "串口的 TITLE 行和启动帧对照。",
+      "testIds": [
+        "buttons"
+      ]
+    },
+    {
+      "id": "frame",
+      "firmwareRefs": [
+        "firmware/CatMail/CatMail.ino#loop",
+        "firmware/CatMail/catmail_game.h#update"
+      ],
+      "demoRefs": [
+        "demo/adapters/browser.js#tick",
+        "demo/src/core.cpp#step"
+      ],
+      "behavior": "目标步长 33 ms，按下沿先 A 后 B，再更新与绘图。",
+      "status": "implemented",
+      "evidence": "JS 读取按下沿，逻辑时钟逐帧对照。",
+      "testIds": [
+        "buttons",
+        "delivery"
+      ]
+    },
+    {
+      "id": "a",
+      "firmwareRefs": [
+        "firmware/CatMail/catmail_game.h#pressA"
+      ],
+      "demoRefs": [
+        "demo/adapters/browser.js#bindButton",
+        "demo/src/core.cpp#step"
+      ],
+      "behavior": "开始、落地起跳、失败重试、胜利再玩。空中不能连跳。",
+      "status": "implemented",
+      "evidence": "A 键输入、两次相邻按下和重新开局断言。",
+      "testIds": [
+        "buttons",
+        "fall",
+        "delivery"
+      ]
+    },
+    {
+      "id": "b",
+      "firmwareRefs": [
+        "firmware/CatMail/catmail_game.h#pressB"
+      ],
+      "demoRefs": [
+        "demo/adapters/browser.js#bindButton",
+        "demo/src/core.cpp#step"
+      ],
+      "behavior": "B 在 PLAY 与 PAUSE 间切换，暂停时 A 无效。",
+      "status": "implemented",
+      "evidence": "暂停前后相同帧、位置和像素校验值。",
+      "testIds": [
+        "buttons"
+      ]
+    },
+    {
+      "id": "fall",
+      "firmwareRefs": [
+        "firmware/CatMail/catmail_game.h#overGap",
+        "firmware/CatMail/catmail_game.h#update"
+      ],
+      "demoRefs": [
+        "demo/src/core.cpp#step"
+      ],
+      "behavior": "未起跳时落入第一个缺口后进入 DEAD。",
+      "status": "implemented",
+      "evidence": "不跳跃的完整试跑与重试。",
+      "testIds": [
+        "fall"
+      ]
+    },
+    {
+      "id": "delivery",
+      "firmwareRefs": [
+        "firmware/CatMail/catmail_game.h#buildLevel",
+        "firmware/CatMail/catmail_game.h#inJumpWindow",
+        "firmware/CatMail/catmail_game.h#update"
+      ],
+      "demoRefs": [
+        "demo/src/core.cpp#step",
+        "demo/src/core.cpp#score"
+      ],
+      "behavior": "提示起跳，过五处缺口，收鱼并送信。",
+      "status": "implemented",
+      "evidence": "在提示出现和延后十帧时起跳，均在第 1077 帧抵达，10 条鱼、200 分。",
+      "testIds": [
+        "delivery"
+      ]
+    },
+    {
+      "id": "display",
+      "firmwareRefs": [
+        "firmware/CatMail/catmail_pixel.h#render",
+        "firmware/CatMail/CatMail.ino#pushFrame"
+      ],
+      "demoRefs": [
+        "demo/src/core.cpp#pixels",
+        "demo/adapters/browser.js#makeReader"
+      ],
+      "behavior": "相同像素、字体、绘制顺序。屏幕适配层将 RGB565 展开到 RGBA。",
+      "status": "implemented",
+      "evidence": "原生 C++ 和 Wasm 核心逐帧对照，浏览器人工核对画面。",
+      "testIds": [
+        "buttons",
+        "fall",
+        "delivery"
+      ]
+    },
+    {
+      "id": "serial",
+      "firmwareRefs": [
+        "firmware/CatMail/CatMail.ino#loop"
+      ],
+      "demoRefs": [
+        "demo/adapters/browser.js#tick"
+      ],
+      "behavior": "开发板每 2000 ms 打印 CATMAIL 状态。网页没有模拟 USB 串口。",
+      "status": "hardware-dependent",
+      "evidence": "实际串口 115200 波特率 6 秒内读到三次 TITLE。",
+      "testIds": [
+        "usb-boot"
+      ]
+    }
+  ],
+  "differences": [
+    {
+      "id": "panel",
+      "reason": "LCD 与浏览器屏幕不同。",
+      "impact": "亮度、色差和缩放。",
+      "demoHandling": "等比缩放 240×135 画布，按像素展开 RGB565。"
+    },
+    {
+      "id": "input",
+      "reason": "机械按钮由 M5Unified 采样，浏览器收到键盘或指针事件。",
+      "impact": "网页可以保留短于一帧的点触，无法复刻机械抖动。",
+      "demoHandling": "记录首次按下，长按不连发，失焦释放。"
+    },
+    {
+      "id": "clock",
+      "reason": "浏览器定时器受调度与后台节流影响。",
+      "impact": "实际速度会有偏差。",
+      "demoHandling": "每个 33 ms 定时器回调执行一个逻辑帧，不额外加速。"
+    },
+    {
+      "id": "serial",
+      "reason": "未接入物理 USB。",
+      "impact": "无设备串口状态和硬件复位。",
+      "demoHandling": "页面不展示串口信息。"
+    }
+  ],
+  "verification": {
+    "firmwareBuild": {
+      "status": "passed",
+      "evidence": "Arduino CLI 编译通过。程序 560795 字节，全局变量 92004 字节。"
+    },
+    "demoBuild": {
+      "status": "passed",
+      "evidence": "Zig 0.14.1 wasm32-wasi reactor，零外部导入。"
+    },
+    "behaviorTests": {
+      "status": "passed",
+      "evidence": "python build.py --test，tests/fidelity/check.mjs 通过 2542 帧的状态和 RGB565 校验值对照。"
+    },
+    "browser": {
+      "status": "passed",
+      "evidence": "Chrome 本地实测开始、暂停、继续、跳跃、掉落和重试。"
+    },
+    "hardware": {
+      "status": "passed",
+      "scope": "usb-boot",
+      "evidence": "4 次 Hash of data verified，自动复位，串口输出 CATMAIL st=TITLE frame=0 fish=0/10 score=0 deaths=0 foot=46 hint=0 jump=72px apex=34px air=36。"
+    },
+    "hardwareScreenAndButtons": {
+      "status": "not-run",
+      "evidence": "未拍摄实物屏幕，也未对实体按键做手工测试。"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+/.env*
+/.ms_agent/
+/build/
+**/__pycache__/
+*.log
+*.pyc
+*.pem
+*.key
+node_modules/
+.zig-cache/
+zig-out/
+*.bak
+*.bin
+*.elf
+*.map
+*.obj

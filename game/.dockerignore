@@ -1,0 +1,7 @@
+*
+!demo
+!demo/public
+!demo/public/**
+!demo/index.html
+!demo/adapters
+!demo/adapters/*.js
